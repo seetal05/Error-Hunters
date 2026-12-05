@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Quizzes | QuizCraft</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+
+        <a href="index.html" class="logo">
+            Quiz<span>Craft</span>
+        </a>
+
+        <p class="sidebar-label">Participant Area</p>
+
+        <nav class="sidebar-menu">
+
+            <a href="available-quizzes.html" class="active">
+                <span class="menu-icon">📚</span>
+                Available Quizzes
+            </a>
+
+            <a href="dashboard.html">
+                <span class="menu-icon">▦</span>
+                Creator Dashboard
+            </a>
+
+            <a href="create-quiz.html">
+                <span class="menu-icon">＋</span>
+                Create Quiz
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="index.html">← Back to Homepage</a>
+        </div>
+
+    </aside>
+
+
+    <main class="main-area">
+
+        <header class="topbar">
+
+            <div class="topbar-title">
+                Explore Quizzes
+            </div>
+
+            <div class="topbar-right">
+                <div class="user-details">
+                    <strong>Participant</strong>
+                    <small>Ready to learn?</small>
+                </div>
+
+                <div class="user-avatar">QC</div>
+            </div>
+
+        </header>
+
+
+        <div class="page-content">
+
+            <section class="page-heading">
+
+                <div>
+                    <h1>Discover Quizzes 📚</h1>
+
+                    <p>
+                        Explore published quizzes and test your knowledge.
+                    </p>
+                </div>
+
+            </section>
+
+
+            <!-- SEARCH AND FILTER -->
+
+            <section class="catalog-toolbar">
+
+                <input
+                    type="search"
+                    id="quizSearch"
+                    placeholder="Search quizzes by title..."
+                >
+
+                <select id="categoryFilter">
+                    <option value="">All Categories</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Mathematics">Mathematics</option>
+                    <option value="Science">Science</option>
+                    <option value="General Knowledge">General Knowledge</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <select id="difficultyFilter">
+                    <option value="">All Difficulties</option>
+                    <option value="Easy">Easy</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Hard">Hard</option>
+                </select>
+
+            </section>
+
+
+            <!-- QUIZ CATALOG -->
+
+            <section class="catalog-grid" id="availableQuizList">
+
+                <!-- Published quizzes will load here -->
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="participant.js"></script>
+
+</body>
+</html>

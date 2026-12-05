@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Quiz Results | QuizCraft</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+
+        <a href="index.html" class="logo">
+            Quiz<span>Craft</span>
+        </a>
+
+        <p class="sidebar-label">Participant Area</p>
+
+        <nav class="sidebar-menu">
+
+            <a href="available-quizzes.html" class="active">
+                <span class="menu-icon">📚</span>
+                Available Quizzes
+            </a>
+
+            <a href="dashboard.html">
+                <span class="menu-icon">▦</span>
+                Dashboard
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="index.html">← Homepage</a>
+        </div>
+
+    </aside>
+
+
+    <main class="main-area">
+
+        <header class="topbar">
+
+            <div class="topbar-title">
+                Quiz Results
+            </div>
+
+            <div class="topbar-right">
+                <div class="user-avatar">QC</div>
+            </div>
+
+        </header>
+
+
+        <div class="page-content">
+
+            <div class="results-container" id="resultsContainer">
+
+                <!-- RESULT SUMMARY -->
+
+                <section class="result-hero">
+
+                    <div class="result-icon">🏆</div>
+
+                    <h1>Quiz Completed!</h1>
+
+                    <p id="resultQuizTitle">
+                        Your assessment has been submitted.
+                    </p>
+
+                    <div class="result-score" id="resultScore">
+                        0 / 0
+                    </div>
+
+                    <div class="result-percentage"
+                         id="resultPercentage">
+                        0%
+                    </div>
+
+                    <p id="resultFeedback" style="margin-top:15px">
+                        Keep learning and improving!
+                    </p>
+
+                </section>
+
+
+                <!-- RESULT STATISTICS -->
+
+                <section class="result-stats">
+
+                    <div class="result-stat">
+                        <h2 id="correctCount" style="color:#16a34a">
+                            0
+                        </h2>
+
+                        <p>Correct Answers</p>
+                    </div>
+
+
+                    <div class="result-stat">
+                        <h2 id="incorrectCount" style="color:#dc2626">
+                            0
+                        </h2>
+
+                        <p>Incorrect Answers</p>
+                    </div>
+
+
+                    <div class="result-stat">
+                        <h2 id="unansweredCount">
+                            0
+                        </h2>
+
+                        <p>Unanswered</p>
+                    </div>
+
+                </section>
+
+
+                <!-- ANSWER REVIEW -->
+
+                <section class="content-card">
+
+                    <div class="card-heading">
+
+                        <div>
+                            <h2>Answer Review</h2>
+
+                            <p>
+                                Check your responses and correct answers.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="review-list" id="answerReview">
+
+                        <!-- Answer review loaded here -->
+
+                    </div>
+
+                </section>
+
+
+                <!-- ACTIONS -->
+
+                <div class="result-actions">
+
+                    <a href="available-quizzes.html"
+                       class="btn-primary">
+                        Explore More Quizzes
+                    </a>
+
+                    <a href="index.html"
+                       class="btn-outline">
+                        Homepage
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="participant.js"></script>
+
+</body>
+</html>

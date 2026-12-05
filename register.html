@@ -1,0 +1,43 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | QuizCraft</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="stage4-page">
+  <main class="stage4-auth">
+    <a class="stage4-brand" href="index.html">QuizCraft</a>
+    <section class="stage4-card">
+      <p class="stage4-eyebrow">CREATE YOUR ACCOUNT</p>
+      <h1>Join QuizCraft</h1>
+      <p class="stage4-muted">Create an account to start learning or creating quizzes.</p>
+
+      <form id="registerForm">
+        <label for="registerName">Full name</label>
+        <input id="registerName" type="text" placeholder="Enter your name" required minlength="2">
+
+        <label for="registerEmail">Email address</label>
+        <input id="registerEmail" type="email" placeholder="you@example.com" required>
+
+        <label for="registerPassword">Password</label>
+        <input id="registerPassword" type="password" placeholder="At least 8 characters" required minlength="8">
+
+        <label for="registerRole">Account type</label>
+        <select id="registerRole" required>
+          <option value="participant">Participant</option>
+          <option value="creator">Quiz Creator</option>
+        </select>
+
+        <p id="registerMessage" class="stage4-message" aria-live="polite"></p>
+        <button class="btn-primary full-width" type="submit">Create Account</button>
+      </form>
+
+      <p class="stage4-switch">Already registered? <a href="login.html">Login</a></p>
+    </section>
+  </main>
+  <script src="stage4.js"></script>
+</body>
+</html>

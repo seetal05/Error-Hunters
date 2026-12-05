@@ -1,0 +1,49 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz History | QuizCraft</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="stage4-page">
+  <main class="stage4-shell">
+    <header class="stage4-header">
+      <a class="stage4-brand" href="dashboard.html">QuizCraft</a>
+      <nav>
+        <a href="available-quizzes.html">Available Quizzes</a>
+        <a href="profile.html">My Profile</a>
+        <button id="logoutButton" class="btn-outline" type="button">Logout</button>
+      </nav>
+    </header>
+
+    <section class="stage4-content">
+      <p class="stage4-eyebrow">YOUR LEARNING JOURNEY</p>
+      <h1>Participant Quiz History</h1>
+      <p class="stage4-muted">Review the quizzes you have completed and your scores.</p>
+
+      <div class="stage4-stats">
+        <article class="stage4-stat"><span>Quizzes attempted</span><strong id="historyAttempts">0</strong></article>
+        <article class="stage4-stat"><span>Average score</span><strong id="historyAverage">0%</strong></article>
+        <article class="stage4-stat"><span>Best score</span><strong id="historyBest">0%</strong></article>
+      </div>
+
+      <section class="stage4-card">
+        <h2>Your attempts</h2>
+        <div class="stage4-table-wrap">
+          <table class="stage4-table">
+            <thead>
+              <tr><th>Quiz</th><th>Score</th><th>Percentage</th><th>Date</th></tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+        <p id="historyEmpty" class="stage4-empty" hidden>You haven't attempted any quizzes yet. <a href="available-quizzes.html">Explore available quizzes</a>.</p>
+        <p id="historyNotice" class="stage4-muted"></p>
+      </section>
+    </section>
+  </main>
+  <script src="stage4.js"></script>
+</body>
+</html>

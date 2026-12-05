@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | QuizCraft</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <a href="index.html" class="logo">
+            Quiz<span>Craft</span>
+        </a>
+
+        <p class="sidebar-label">Workspace</p>
+
+        <nav class="sidebar-menu">
+
+    <a href="dashboard.html" class="active">
+        <span class="menu-icon">▦</span>
+        Dashboard
+    </a>
+
+    <a href="create-quiz.html">
+        <span class="menu-icon">＋</span>
+        Create Quiz
+    </a>
+
+    <a href="dashboard.html#my-quizzes">
+        <span class="menu-icon">▤</span>
+        My Quizzes
+    </a>
+
+    <a href="available-quizzes.html">
+        <span class="menu-icon">📚</span>
+        Available Quizzes
+    </a>
+
+</nav>
+
+        <div class="sidebar-bottom">
+            <a href="index.html">← Back to Homepage</a>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-area">
+
+        <header class="topbar">
+
+            <div class="topbar-title">
+                My Dashboard
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="user-details">
+                    <strong>Quiz Creator</strong>
+                    <small>Welcome to QuizCraft</small>
+                </div>
+
+                <div class="user-avatar">QC</div>
+
+            </div>
+
+        </header>
+
+
+        <div class="page-content">
+
+            <!-- WELCOME -->
+
+            <section class="page-heading">
+
+                <div>
+                    <h1>Welcome to QuizCraft 👋</h1>
+
+                    <p>
+                        Manage your quizzes and track your progress.
+                    </p>
+                </div>
+
+                <a href="create-quiz.html" class="btn-primary">
+                    + Create New Quiz
+                </a>
+
+            </section>
+
+
+            <!-- STATISTICS -->
+
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <small>Total Quizzes</small>
+                        <div class="stat-icon">📝</div>
+                    </div>
+
+                    <h2 id="totalQuizzes">0</h2>
+                </div>
+
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <small>Published Quizzes</small>
+                        <div class="stat-icon">🌐</div>
+                    </div>
+
+                    <h2 id="publishedQuizzes">0</h2>
+                </div>
+
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <small>Draft Quizzes</small>
+                        <div class="stat-icon">📄</div>
+                    </div>
+
+                    <h2 id="draftQuizzes">0</h2>
+                </div>
+
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <small>Total Questions</small>
+                        <div class="stat-icon">❓</div>
+                    </div>
+
+                    <h2 id="totalQuestions">0</h2>
+                </div>
+
+            </section>
+
+
+            <!-- QUIZ LIST -->
+
+            <section class="content-card" id="my-quizzes">
+
+                <div class="card-heading">
+
+                    <div>
+                        <h2>My Quizzes</h2>
+
+                        <p>
+                            View and manage all your created quizzes.
+                        </p>
+                    </div>
+
+                    <a href="create-quiz.html" class="btn-outline">
+                        + New Quiz
+                    </a>
+
+                </div>
+
+
+                <div class="quiz-list" id="quizList">
+
+                    <!-- Quizzes will appear here through JavaScript -->
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>

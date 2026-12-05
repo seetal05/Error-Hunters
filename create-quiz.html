@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Quiz | QuizCraft</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+
+        <a href="index.html" class="logo">
+            Quiz<span>Craft</span>
+        </a>
+
+        <p class="sidebar-label">Workspace</p>
+
+        <nav class="sidebar-menu">
+
+            <a href="dashboard.html">
+                <span class="menu-icon">▦</span> Dashboard
+            </a>
+
+            <a href="create-quiz.html" class="active">
+                <span class="menu-icon">＋</span> Create Quiz
+            </a>
+
+            <a href="dashboard.html#my-quizzes">
+                <span class="menu-icon">▤</span> My Quizzes
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="index.html">← Back to Homepage</a>
+        </div>
+
+    </aside>
+
+
+    <main class="main-area">
+
+        <header class="topbar">
+
+            <div class="topbar-title">
+                Quiz Creator
+            </div>
+
+            <div class="topbar-right">
+                <div class="user-avatar">QC</div>
+            </div>
+
+        </header>
+
+
+        <div class="page-content">
+
+            <section class="page-heading">
+
+                <div>
+                    <h1>Create a New Quiz</h1>
+
+                    <p>
+                        Fill in the details to create your assessment.
+                    </p>
+                </div>
+
+                <a href="dashboard.html" class="btn-outline">
+                    ← Dashboard
+                </a>
+
+            </section>
+
+
+            <section class="content-card form-card">
+
+                <form id="createQuizForm">
+
+                    <div class="form-section">
+
+                        <h2>Basic Information</h2>
+
+                        <p>
+                            Provide the main information about your quiz.
+                        </p>
+
+
+                        <div class="form-group">
+
+                            <label for="quizTitle">
+                                Quiz Title *
+                            </label>
+
+                            <input
+                                type="text"
+                                id="quizTitle"
+                                placeholder="Example: Introduction to Computer Science"
+                                maxlength="100"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="quizDescription">
+                                Quiz Description *
+                            </label>
+
+                            <textarea
+                                id="quizDescription"
+                                placeholder="Write a short description about your quiz..."
+                                required
+                            ></textarea>
+
+                        </div>
+
+
+                        <div class="form-row">
+
+                            <div class="form-group">
+
+                                <label for="quizCategory">
+                                    Category *
+                                </label>
+
+                                <select id="quizCategory" required>
+
+                                    <option value="">Select Category</option>
+
+                                    <option value="Computer Science">
+                                        Computer Science
+                                    </option>
+
+                                    <option value="Mathematics">
+                                        Mathematics
+                                    </option>
+
+                                    <option value="Science">
+                                        Science
+                                    </option>
+
+                                    <option value="General Knowledge">
+                                        General Knowledge
+                                    </option>
+
+                                    <option value="Other">
+                                        Other
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label for="quizDifficulty">
+                                    Difficulty Level
+                                </label>
+
+                                <select id="quizDifficulty">
+
+                                    <option value="Easy">Easy</option>
+
+                                    <option value="Medium" selected>
+                                        Medium
+                                    </option>
+
+                                    <option value="Hard">Hard</option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-section">
+
+                        <h2>Quiz Instructions</h2>
+
+                        <p>
+                            Tell participants what they should know.
+                        </p>
+
+                        <div class="form-group">
+
+                            <label for="quizInstructions">
+                                Instructions
+                            </label>
+
+                            <textarea
+                                id="quizInstructions"
+                                placeholder="Example: Read every question carefully before selecting an answer."
+                            ></textarea>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-actions">
+
+                        <button
+                            type="button"
+                            class="btn-outline"
+                            id="saveDraft"
+                        >
+                            Save as Draft
+                        </button>
+
+
+                        <button
+                            type="submit"
+                            class="btn-primary"
+                        >
+                            Create Quiz & Add Questions →
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <p id="createQuizMessage" class="auth-message"></p>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Questions | QuizCraft</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+
+        <a href="index.html" class="logo">
+            Quiz<span>Craft</span>
+        </a>
+
+        <p class="sidebar-label">Workspace</p>
+
+        <nav class="sidebar-menu">
+
+            <a href="dashboard.html">
+                <span class="menu-icon">▦</span> Dashboard
+            </a>
+
+            <a href="create-quiz.html">
+                <span class="menu-icon">＋</span> Create Quiz
+            </a>
+
+            <a href="dashboard.html#my-quizzes" class="active">
+                <span class="menu-icon">▤</span> My Quizzes
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="index.html">← Back to Homepage</a>
+        </div>
+
+    </aside>
+
+
+    <main class="main-area">
+
+        <header class="topbar">
+
+            <div class="topbar-title">
+                Question Manager
+            </div>
+
+            <div class="topbar-right">
+                <div class="user-avatar">QC</div>
+            </div>
+
+        </header>
+
+
+        <div class="page-content">
+
+            <section class="page-heading">
+
+                <div>
+                    <h1 id="managerQuizTitle">
+                        Manage Questions
+                    </h1>
+
+                    <p id="managerQuizInfo">
+                        Add multiple-choice questions to your quiz.
+                    </p>
+                </div>
+
+                <a href="dashboard.html" class="btn-outline">
+                    ← Dashboard
+                </a>
+
+            </section>
+
+
+            <section class="manager-layout">
+
+                <!-- ADD QUESTION FORM -->
+
+                <div class="content-card">
+
+                    <div class="card-heading">
+
+                        <div>
+                            <h2 id="questionFormTitle">
+                                Add New Question
+                            </h2>
+
+                            <p>
+                                Create a multiple-choice question.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <form id="questionForm" class="question-form">
+
+                        <input type="hidden" id="editingQuestionId">
+
+
+                        <div class="form-group">
+
+                            <label for="questionText">
+                                Question *
+                            </label>
+
+                            <textarea
+                                id="questionText"
+                                placeholder="Enter your question here..."
+                                required
+                            ></textarea>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>Answer Options *</label>
+
+                            <div class="options-grid">
+
+                                <div class="option-input">
+                                    <label for="optionA">Option A</label>
+
+                                    <input
+                                        id="optionA"
+                                        type="text"
+                                        placeholder="Option A"
+                                        required
+                                    >
+                                </div>
+
+
+                                <div class="option-input">
+                                    <label for="optionB">Option B</label>
+
+                                    <input
+                                        id="optionB"
+                                        type="text"
+                                        placeholder="Option B"
+                                        required
+                                    >
+                                </div>
+
+
+                                <div class="option-input">
+                                    <label for="optionC">Option C</label>
+
+                                    <input
+                                        id="optionC"
+                                        type="text"
+                                        placeholder="Option C"
+                                        required
+                                    >
+                                </div>
+
+
+                                <div class="option-input">
+                                    <label for="optionD">Option D</label>
+
+                                    <input
+                                        id="optionD"
+                                        type="text"
+                                        placeholder="Option D"
+                                        required
+                                    >
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="form-row">
+
+                            <div class="form-group">
+
+                                <label for="correctAnswer">
+                                    Correct Answer *
+                                </label>
+
+                                <select id="correctAnswer" required>
+
+                                    <option value="">Select Correct Answer</option>
+
+                                    <option value="A">Option A</option>
+
+                                    <option value="B">Option B</option>
+
+                                    <option value="C">Option C</option>
+
+                                    <option value="D">Option D</option>
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label for="questionMarks">
+                                    Marks *
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="questionMarks"
+                                    min="1"
+                                    max="100"
+                                    value="1"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <button type="submit" class="btn-primary full-width"
+                                id="questionSubmitButton">
+                            + Add Question
+                        </button>
+
+                        <button type="button" class="btn-outline full-width hidden"
+                                id="cancelEdit" style="margin-top:10px">
+                            Cancel Editing
+                        </button>
+
+                    </form>
+
+                    <p id="questionMessage" class="auth-message"></p>
+
+                </div>
+
+
+                <!-- QUESTION LIST -->
+
+                <div class="content-card">
+
+                    <div class="card-heading">
+
+                        <div>
+                            <h2>Question List</h2>
+
+                            <p>
+                                Questions added to this quiz.
+                            </p>
+                        </div>
+
+                        <span id="questionCount" class="status status-draft">
+                            0 Questions
+                        </span>
+
+                    </div>
+
+
+                    <div class="question-list" id="questionList">
+
+                        <!-- Questions will appear here -->
+
+                    </div>
+
+
+                    <div class="manager-actions">
+
+                        <button type="button" class="btn-outline"
+                                id="saveQuestions">
+                            Save Changes
+                        </button>
+
+                        <button type="button" class="btn-primary"
+                                id="publishQuiz">
+                            Publish Quiz →
+                        </button>
+
+                    </div>
+
+                    <p id="publishMessage" class="auth-message"></p>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>

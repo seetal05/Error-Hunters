@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Attempt Quiz | QuizCraft</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+
+        <a href="index.html" class="logo">
+            Quiz<span>Craft</span>
+        </a>
+
+        <p class="sidebar-label">Examination</p>
+
+        <nav class="sidebar-menu">
+
+            <a href="available-quizzes.html" class="active">
+                <span class="menu-icon">📚</span>
+                Available Quizzes
+            </a>
+
+            <a href="dashboard.html">
+                <span class="menu-icon">▦</span>
+                Dashboard
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <main class="main-area">
+
+        <header class="topbar">
+
+            <div class="topbar-title">
+                Quiz Examination
+            </div>
+
+            <div class="topbar-right">
+                <div class="user-avatar">QC</div>
+            </div>
+
+        </header>
+
+
+        <div class="page-content">
+
+            <div class="attempt-layout" id="attemptContainer">
+
+                <!-- QUIZ INSTRUCTIONS -->
+
+                <section id="instructionScreen" class="quiz-instructions">
+
+                    <div class="content-card">
+
+                        <div class="quiz-start-heading">
+
+                            <span class="tagline">
+                                QUIZCRAFT ASSESSMENT
+                            </span>
+
+                            <h1 id="startQuizTitle">
+                                Loading Quiz...
+                            </h1>
+
+                            <p id="startQuizDescription"></p>
+
+                        </div>
+
+
+                        <div class="instruction-box">
+
+                            <h3>📋 Instructions</h3>
+
+                            <div id="quizInstructionText"></div>
+
+                            <ul>
+                                <li>Read every question carefully.</li>
+                                <li>Select one correct answer for each question.</li>
+                                <li>You can change your answer before submission.</li>
+                                <li>Use the question navigation to move between questions.</li>
+                                <li>Submit your quiz when you have finished.</li>
+                            </ul>
+
+                        </div>
+
+
+                        <div class="form-row">
+
+                            <div class="stat-card">
+                                <small>Total Questions</small>
+                                <h2 id="startQuestionCount">0</h2>
+                            </div>
+
+                            <div class="stat-card">
+                                <small>Total Marks</small>
+                                <h2 id="startTotalMarks">0</h2>
+                            </div>
+
+                        </div>
+
+
+                        <div class="form-actions" style="margin-top:25px">
+
+                            <a href="available-quizzes.html"
+                               class="btn-outline">
+                                ← Back
+                            </a>
+
+                            <button id="startQuizButton"
+                                    class="btn-primary">
+                                Start Quiz →
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- EXAMINATION SCREEN -->
+
+                <section id="examScreen" class="hidden">
+
+                    <div class="attempt-top">
+
+                        <div>
+                            <h2 id="attemptQuizTitle">
+                                Quiz Title
+                            </h2>
+
+                            <p id="attemptQuestionProgress"
+                               style="font-size:12px;color:var(--muted)">
+                                Question 1 of 1
+                            </p>
+                        </div>
+
+                        <span class="status status-published">
+                            In Progress
+                        </span>
+
+                    </div>
+
+
+                    <div class="attempt-progress">
+                        <div id="attemptProgressBar"></div>
+                    </div>
+
+
+                    <div class="attempt-grid">
+
+                        <!-- QUESTION AREA -->
+
+                        <div class="attempt-question-card">
+
+                            <p class="question-label" id="questionLabel">
+                                QUESTION 01
+                            </p>
+
+                            <h2 id="attemptQuestionText">
+                                Question text
+                            </h2>
+
+
+                            <div class="answer-options" id="answerOptions">
+
+                                <!-- Answer choices loaded here -->
+
+                            </div>
+
+
+                            <div class="attempt-actions">
+
+                                <button class="btn-outline"
+                                        id="previousQuestion">
+                                    ← Previous
+                                </button>
+
+                                <button class="btn-primary"
+                                        id="nextQuestion">
+                                    Next →
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- QUESTION NAVIGATION -->
+
+                        <aside class="question-navigation">
+
+                            <h3>Question Navigator</h3>
+
+                            <p>
+                                Select a question to navigate.
+                            </p>
+
+
+                            <div class="question-number-grid"
+                                 id="questionNumberGrid">
+
+                            </div>
+
+
+                            <div class="navigation-legend">
+
+                                <span>
+                                    <i class="legend-dot legend-current"></i>
+                                    Current
+                                </span>
+
+                                <span>
+                                    <i class="legend-dot legend-answered"></i>
+                                    Answered
+                                </span>
+
+                                <span>
+                                    <i class="legend-dot legend-unanswered"></i>
+                                    Unanswered
+                                </span>
+
+                            </div>
+
+
+                            <div class="attempt-summary"
+                                 id="answeredSummary">
+                                Answered: 0 / 0
+                            </div>
+
+
+                            <button id="submitQuiz"
+                                    class="btn-primary full-width"
+                                    style="margin-top:18px">
+                                Submit Quiz
+                            </button>
+
+                        </aside>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="participant.js"></script>
+
+</body>
+</html>

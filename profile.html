@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile | QuizCraft</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="stage4-page">
+  <main class="stage4-shell">
+    <header class="stage4-header">
+      <a class="stage4-brand" href="dashboard.html">QuizCraft</a>
+      <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="available-quizzes.html">Available Quizzes</a>
+        <button id="logoutButton" class="btn-outline" type="button">Logout</button>
+      </nav>
+    </header>
+
+    <section class="stage4-card stage4-profile-card">
+      <p class="stage4-eyebrow">ACCOUNT SETTINGS</p>
+      <h1>My Profile</h1>
+      <div class="stage4-avatar" id="profileAvatar">Q</div>
+      <h2 id="profileName">Loading...</h2>
+      <p id="profileEmail" class="stage4-muted"></p>
+      <span id="profileRole" class="stage4-role"></span>
+      <p id="profileJoined" class="stage4-muted"></p>
+
+      <div class="stage4-profile-links">
+        <a class="btn-primary" href="quiz-history.html" id="profileHistoryLink">My Quiz History</a>
+        <a class="btn-outline" href="creator-analytics.html" id="profileAnalyticsLink">Creator Analytics</a>
+      </div>
+      <p id="profileMessage" class="stage4-message" aria-live="polite"></p>
+    </section>
+  </main>
+  <script src="stage4.js"></script>
+</body>
+</html>
