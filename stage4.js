@@ -17,6 +17,14 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
+let resolveInitialAuthState;
+
+const initialAuthState = new Promise(resolve => {
+    resolveInitialAuthState = resolve;
+});
+
+let initialAuthStateResolved = false;
+let authSubmissionInProgress = false;
 
 function showMessage(id, message, type = "error") {
     const element = $(id);
@@ -47,6 +55,12 @@ const registerForm = $("registerForm");
 if (registerForm) {
     registerForm.addEventListener("submit", async event => {
         event.preventDefault();
+        const existingUser = await initialAuthState;
+
+        if (existingUser) {
+            window.location.replace("profile.html");
+            return;
+        }
 
         const name = $("registerName").value.trim();
         const email = $("registerEmail").value.trim().toLowerCase();
@@ -73,6 +87,7 @@ if (registerForm) {
         button.textContent = "Creating account...";
 
         try {
+            authSubmissionInProgress = true;
             const credential = await createUserWithEmailAndPassword(
                 auth,
                 email,
@@ -89,7 +104,7 @@ if (registerForm) {
                 role,
                 createdAt: serverTimestamp()
             });
-
+            authSubmissionInProgress = false;
             showMessage(
                 "registerMessage",
                 "Account created successfully! Redirecting...",
@@ -99,6 +114,7 @@ if (registerForm) {
             window.location.href = "profile.html";
 
         } catch (error) {
+            authSubmissionInProgress = false;
             showMessage("registerMessage", friendlyError(error));
             button.disabled = false;
             button.textContent = "Create Account";
@@ -113,6 +129,12 @@ const loginForm = $("loginForm");
 if (loginForm) {
     loginForm.addEventListener("submit", async event => {
         event.preventDefault();
+        const existingUser = await initialAuthState;
+
+        if (existingUser) {
+            window.location.replace("profile.html");
+            return;
+        }
 
         const email = $("loginEmail").value.trim().toLowerCase();
         const password = $("loginPassword").value;
@@ -122,7 +144,11 @@ if (loginForm) {
         button.textContent = "Logging in...";
 
         try {
+            authSubmissionInProgress = true;
+
             await signInWithEmailAndPassword(auth, email, password);
+
+            authSubmissionInProgress = false;
 
             showMessage(
                 "loginMessage",
@@ -133,7 +159,9 @@ if (loginForm) {
             window.location.href = "profile.html";
 
         } catch (error) {
+            authSubmissionInProgress = false;
             showMessage("loginMessage", friendlyError(error));
+
             button.disabled = false;
             button.textContent = "Login";
         }
@@ -156,6 +184,17 @@ document.querySelectorAll("#logoutButton").forEach(button => {
 // ---------------- AUTHENTICATION STATE ----------------
 
 onAuthStateChanged(auth, async user => {
+    if (!initialAuthStateResolved) {
+    initialAuthStateResolved = true;
+    resolveInitialAuthState(user);
+    }
+
+    const isAuthPage = Boolean(loginForm || registerForm);
+
+    if (user && isAuthPage && !authSubmissionInProgress) {
+        window.location.replace("profile.html");
+        return;
+    }
     const isProfilePage = Boolean($("profileName"));
     const isHistoryPage = Boolean($("historyTableBody"));
     const isAnalyticsPage = Boolean($("analyticsTableBody"));

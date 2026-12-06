@@ -1,157 +1,19 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redirecting | QuizCraft</title>
 
-    <title>Login / Register | QuizCraft</title>
+    <script>
+        const mode = new URLSearchParams(window.location.search).get("mode");
 
-    <link rel="stylesheet" href="style.css">
+        window.location.replace(
+            mode === "register" ? "register.html" : "login.html"
+        );
+    </script>
 </head>
-
-<body class="auth-body">
-
-    <div class="auth-container">
-
-        <a href="index.html" class="logo auth-logo">
-            Quiz<span>Craft</span>
-        </a>
-
-        <div class="auth-card">
-
-            <div class="auth-heading">
-                <h1 id="formTitle">Welcome Back!</h1>
-
-                <p id="formDescription">
-                    Login to continue your learning journey.
-                </p>
-            </div>
-
-
-            <!-- Login Form -->
-
-            <form id="loginForm">
-
-                <div class="form-group">
-                    <label for="loginEmail">Email Address</label>
-
-                    <input
-                        type="email"
-                        id="loginEmail"
-                        placeholder="Enter your email"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label for="loginPassword">Password</label>
-
-                    <input
-                        type="password"
-                        id="loginPassword"
-                        placeholder="Enter your password"
-                        minlength="6"
-                        required
-                    >
-                </div>
-
-                <button type="submit" class="btn-primary auth-submit">
-                    Login
-                </button>
-
-                <p class="switch-text">
-                    Don't have an account?
-
-                    <a href="#" id="showRegister">
-                        Register Now
-                    </a>
-                </p>
-
-            </form>
-
-
-            <!-- Registration Form -->
-
-            <form id="registerForm" class="hidden">
-
-                <div class="form-group">
-                    <label for="registerName">Full Name</label>
-
-                    <input
-                        type="text"
-                        id="registerName"
-                        placeholder="Enter your full name"
-                        minlength="2"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label for="registerEmail">Email Address</label>
-
-                    <input
-                        type="email"
-                        id="registerEmail"
-                        placeholder="Enter your email"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label for="registerPassword">Password</label>
-
-                    <input
-                        type="password"
-                        id="registerPassword"
-                        placeholder="Create a password"
-                        minlength="6"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label for="confirmPassword">Confirm Password</label>
-
-                    <input
-                        type="password"
-                        id="confirmPassword"
-                        placeholder="Confirm your password"
-                        minlength="6"
-                        required
-                    >
-                </div>
-
-                <button type="submit" class="btn-primary auth-submit">
-                    Create Account
-                </button>
-
-                <p class="switch-text">
-                    Already have an account?
-
-                    <a href="#" id="showLogin">
-                        Login Now
-                    </a>
-                </p>
-
-            </form>
-
-            <p id="authMessage" class="auth-message"></p>
-
-            <a href="index.html" class="back-home">
-                ← Back to Homepage
-            </a>
-
-        </div>
-
-        <p class="auth-footer">
-            © 2026 QuizCraft. All Rights Reserved.
-        </p>
-
-    </div>
-
-    <script src="script.js"></script>
-
+<body>
+    <p>Redirecting to QuizCraft authentication...</p>
 </body>
 </html>
