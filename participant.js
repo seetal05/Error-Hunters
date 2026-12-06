@@ -1,187 +1,150 @@
 
-/* =========================================
-   QUIZCRAFT - PARTICIPANT MODULE
-   Available Quizzes, Attempts and Results
-========================================= */
+import { auth, db } from "./firebase.js";
 
-const QUIZ_STORAGE = "quizcraft_quizzes";
-const ATTEMPT_STORAGE = "quizcraft_attempts";
+import { onAuthStateChanged } from
+    "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
+import { doc, getDoc } from
+    "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-// =========================================
+// =====================================
+// CLOUDFLARE BACKEND CONNECTION
+// =====================================
+
+const WORKER_URL =
+    "https://quizcraft-backend.seetalmitra2005.workers.dev";
+
+async function workerRequest(path, options = {}) {
+    const user = auth.currentUser;
+
+    if (!user) {
+        throw new Error("Please log in first.");
+    }
+
+    const idToken = await user.getIdToken();
+
+    const response = await fetch(`${WORKER_URL}${path}`, {
+        ...options,
+        headers: {
+            Authorization: `Bearer ${idToken}`,
+            ...(options.body
+                ? { "Content-Type": "application/json" }
+                : {}),
+            ...options.headers
+        }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+        throw new Error(data.message || "Backend request failed.");
+    }
+
+    return data;
+}
+
+// =====================================
 // COMMON HELPERS
-// =========================================
+// =====================================
 
-function readQuizzes() {
-    try {
-        return JSON.parse(localStorage.getItem(QUIZ_STORAGE)) || [];
-    } catch {
-        return [];
-    }
-}
+const safeText = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+})[c]);
 
-function readAttempts() {
-    try {
-        return JSON.parse(localStorage.getItem(ATTEMPT_STORAGE)) || [];
-    } catch {
-        return [];
-    }
-}
+const getParameter = name =>
+    new URLSearchParams(location.search).get(name);
 
-function saveAttempts(attempts) {
-    localStorage.setItem(ATTEMPT_STORAGE, JSON.stringify(attempts));
-}
+const totalMarks = questions =>
+    questions.reduce((sum, q) => sum + Number(q.marks || 0), 0);
 
-function safeText(value) {
-    return String(value ?? "").replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[character]);
-}
+// =====================================
+// AUTHENTICATION
+// =====================================
 
-function getParameter(name) {
-    return new URLSearchParams(location.search).get(name);
-}
+let currentUser = null;
+let currentRole = null;
 
-function calculateTotalMarks(questions) {
-    return questions.reduce(
-        (total, question) => total + Number(question.marks || 0),
-        0
-    );
-}
-
-
-// =========================================
-// PAGE 1: AVAILABLE QUIZZES
-// =========================================
-
-function initializeAvailableQuizzes() {
-    const session = JSON.parse(
-        localStorage.getItem("quizcraft_session") || "null"
-    );
-
-    const users = JSON.parse(
-        localStorage.getItem("quizcraft_users") || "[]"
-    );
-
-    const loggedInUser = session
-        ? users.find(user => user.id === session.userId)
-        : null;
-
-    if (!loggedInUser) {
-        window.location.href = "login.html";
+onAuthStateChanged(auth, async user => {
+    if (!user) {
+        location.href = "login.html";
         return;
     }
 
-    if (loggedInUser.role !== "participant") {
-        alert("Please use a Participant account to attempt quizzes.");
-        window.location.href = "profile.html";
-        return;
-    }
+    try {
+        const profile = await getDoc(doc(db, "users", user.uid));
 
-    const quizContainer =
-        document.getElementById("availableQuizList");
-
-    if (!quizContainer) return;
-
-
-    const searchInput = document.getElementById("quizSearch");
-
-    const categoryFilter =
-        document.getElementById("categoryFilter");
-
-    const difficultyFilter =
-        document.getElementById("difficultyFilter");
-
-
-    function renderAvailableQuizzes() {
-
-        const publishedQuizzes = readQuizzes().filter(quiz => {
-
-            return quiz.status === "published" &&
-                   Array.isArray(quiz.questions) &&
-                   quiz.questions.length > 0;
-
-        });
-
-
-        const searchText =
-            searchInput.value.trim().toLowerCase();
-
-        const selectedCategory = categoryFilter.value;
-
-        const selectedDifficulty = difficultyFilter.value;
-
-
-        const filteredQuizzes = publishedQuizzes.filter(quiz => {
-
-            const matchesSearch =
-                quiz.title.toLowerCase().includes(searchText);
-
-            const matchesCategory =
-                !selectedCategory ||
-                quiz.category === selectedCategory;
-
-            const matchesDifficulty =
-                !selectedDifficulty ||
-                quiz.difficulty === selectedDifficulty;
-
-            return matchesSearch &&
-                   matchesCategory &&
-                   matchesDifficulty;
-
-        });
-
-
-        if (filteredQuizzes.length === 0) {
-
-            quizContainer.innerHTML = `
-
-                <div class="empty-state catalog-empty">
-
-                    <div class="empty-icon">📚</div>
-
-                    <h3>No quizzes found</h3>
-
-                    <p>
-                        Try another search or check back later
-                        for more published quizzes.
-                    </p>
-
-                </div>
-
-            `;
-
+        if (!profile.exists()) {
+            alert("Your user profile could not be found.");
             return;
         }
 
+        currentUser = user;
+        currentRole = profile.data().role;
 
-        quizContainer.innerHTML = filteredQuizzes.map(quiz => {
+        if (currentRole !== "participant") {
+            alert("Please log in with a Participant account.");
+            location.href = "profile.html";
+            return;
+        }
 
-            const totalQuestions = quiz.questions.length;
+        initializeAvailableQuizzes();
+        initializeQuizAttempt();
+        initializeResults();
 
-            const totalMarks =
-                calculateTotalMarks(quiz.questions);
+    } catch (error) {
+        console.error(error);
+        alert("Unable to verify your account. Please try again.");
+    }
+});
 
-            return `
+// =====================================
+// AVAILABLE QUIZZES
+// =====================================
 
+async function initializeAvailableQuizzes() {
+    const container = document.getElementById("availableQuizList");
+
+    if (!container) return;
+
+    const search = document.getElementById("quizSearch");
+    const category = document.getElementById("categoryFilter");
+    const difficulty = document.getElementById("difficultyFilter");
+
+    container.innerHTML = "<p>Loading published quizzes...</p>";
+
+    try {
+        const response = await workerRequest("/quizzes");
+        const quizzes = response.quizzes || [];
+
+        function render() {
+            const searchText = search.value.trim().toLowerCase();
+
+            const filtered = quizzes.filter(quiz =>
+                (quiz.title || "").toLowerCase().includes(searchText) &&
+                (!category.value || quiz.category === category.value) &&
+                (!difficulty.value || quiz.difficulty === difficulty.value)
+            );
+
+            if (!filtered.length) {
+                container.innerHTML = `
+                    <div class="empty-state catalog-empty">
+                        <div class="empty-icon">📚</div>
+                        <h3>No quizzes found</h3>
+                        <p>Try another search or check back later.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(quiz => `
                 <article class="catalog-card">
-
                     <div class="catalog-card-top">
-
-                        <span class="catalog-category">
-                            ${safeText(quiz.category)}
-                        </span>
-
-                        <span class="status status-published">
-                            Published
-                        </span>
-
+                        <span class="catalog-category">${safeText(quiz.category)}</span>
+                        <span class="status status-published">Published</span>
                     </div>
-
 
                     <h2>${safeText(quiz.title)}</h2>
 
@@ -189,125 +152,95 @@ function initializeAvailableQuizzes() {
                         ${safeText(quiz.description)}
                     </p>
 
-
                     <div class="catalog-meta">
-
-                        <span>
-                            ❓ ${totalQuestions} Questions
-                        </span>
-
-                        <span>
-                            🏆 ${totalMarks} Marks
-                        </span>
-
-                        <span>
-                            ${safeText(quiz.difficulty)}
-                        </span>
-
+                        <span>❓ ${quiz.questions.length} Questions</span>
+                        <span>🏆 ${totalMarks(quiz.questions)} Marks</span>
+                        <span>${safeText(quiz.difficulty)}</span>
                     </div>
 
-
-                    <a
-                        href="take-quiz.html?id=${encodeURIComponent(quiz.id)}"
-                        class="btn-primary"
-                    >
-                        Start Quiz →
-                    </a>
-
+                    <a href="take-quiz.html?id=${encodeURIComponent(quiz.id)}"
+                       class="btn-primary">Start Quiz →</a>
                 </article>
+            `).join("");
+        }
 
-            `;
+        search.addEventListener("input", render);
+        category.addEventListener("change", render);
+        difficulty.addEventListener("change", render);
 
-        }).join("");
+        render();
 
+    } catch (error) {
+        console.error(error);
+
+        container.innerHTML = `
+            <div class="empty-state">
+                <h3>Unable to load quizzes</h3>
+                <p>${safeText(error.message)}</p>
+            </div>`;
     }
-
-
-    searchInput.addEventListener("input", renderAvailableQuizzes);
-
-    categoryFilter.addEventListener("change", renderAvailableQuizzes);
-
-    difficultyFilter.addEventListener("change", renderAvailableQuizzes);
-
-
-    renderAvailableQuizzes();
-
 }
 
+// =====================================
+// TAKE QUIZ
+// =====================================
 
-// =========================================
-// PAGE 2: QUIZ ATTEMPT
-// =========================================
-
-function initializeQuizAttempt() {
-
-    const startButton =
-        document.getElementById("startQuizButton");
+async function initializeQuizAttempt() {
+    const startButton = document.getElementById("startQuizButton");
 
     if (!startButton) return;
 
-
     const quizId = getParameter("id");
-
-    const quiz = readQuizzes().find(item => item.id === quizId);
-
-
     const instructionScreen =
         document.getElementById("instructionScreen");
-
     const examScreen =
         document.getElementById("examScreen");
 
+    let quiz;
 
-    if (
-        !quiz ||
-        quiz.status !== "published" ||
-        !Array.isArray(quiz.questions) ||
-        quiz.questions.length === 0
-    ) {
+    try {
+        const response = await workerRequest("/quizzes");
+
+        quiz = (response.quizzes || []).find(
+            item => item.id === quizId
+        );
+
+    } catch (error) {
+        console.error(error);
 
         instructionScreen.innerHTML = `
-
             <div class="content-card empty-state">
-
-                <div class="empty-icon">⚠️</div>
-
-                <h3>Quiz unavailable</h3>
-
-                <p>
-                    This quiz does not exist or has not been published.
-                </p>
-
-                <a href="available-quizzes.html"
-                   class="btn-primary">
-                    Back to Available Quizzes
-                </a>
-
-            </div>
-
-        `;
+                <h3>Unable to load quiz</h3>
+                <p>${safeText(error.message)}</p>
+            </div>`;
 
         return;
-
     }
 
+    if (!quiz || !quiz.questions?.length) {
+        instructionScreen.innerHTML = `
+            <div class="content-card empty-state">
+                <h3>Quiz unavailable</h3>
+                <p>This quiz does not exist or is not published.</p>
+                <a href="available-quizzes.html" class="btn-primary">
+                    Back to Quizzes
+                </a>
+            </div>`;
+
+        return;
+    }
 
     const questions = quiz.questions;
 
     let currentQuestion = 0;
-
-    let answers = new Array(questions.length).fill(null);
-
+    const answers = new Array(questions.length).fill(null);
     let submitted = false;
-
-
-    // QUIZ INFORMATION
 
     document.getElementById("startQuizTitle").textContent =
         quiz.title;
 
     document.getElementById("startQuizDescription").textContent =
-        quiz.description;
+        quiz.description || "";
 
     document.getElementById("quizInstructionText").textContent =
         quiz.instructions || "Answer all questions carefully.";
@@ -316,160 +249,95 @@ function initializeQuizAttempt() {
         questions.length;
 
     document.getElementById("startTotalMarks").textContent =
-        calculateTotalMarks(questions);
-
-
-    // START EXAMINATION
+        totalMarks(questions);
 
     startButton.addEventListener("click", () => {
-
         instructionScreen.classList.add("hidden");
-
         examScreen.classList.remove("hidden");
 
         document.getElementById("attemptQuizTitle").textContent =
             quiz.title;
 
         renderQuestion();
-
     });
 
-
-    // RENDER QUESTION
-
     function renderQuestion() {
-
         if (submitted) return;
 
         const question = questions[currentQuestion];
 
-        const answeredCount =
-            answers.filter(answer => answer !== null).length;
-
+        const answered = answers.filter(
+            value => value !== null
+        ).length;
 
         document.getElementById("questionLabel").textContent =
-            "QUESTION " + String(currentQuestion + 1).padStart(2, "0") +
-            " · " + question.marks + " MARKS";
-
+            `QUESTION ${String(currentQuestion + 1).padStart(2, "0")} · ${question.marks} MARKS`;
 
         document.getElementById("attemptQuestionProgress").textContent =
-            "Question " + (currentQuestion + 1) +
-            " of " + questions.length;
-
+            `Question ${currentQuestion + 1} of ${questions.length}`;
 
         document.getElementById("attemptQuestionText").textContent =
             question.text;
 
-
-        const progress =
-            ((currentQuestion + 1) / questions.length) * 100;
-
         document.getElementById("attemptProgressBar").style.width =
-            progress + "%";
-
+            `${((currentQuestion + 1) / questions.length) * 100}%`;
 
         const optionsContainer =
             document.getElementById("answerOptions");
 
+        optionsContainer.innerHTML = ["A", "B", "C", "D"].map(option => `
+            <label class="answer-option ${
+                answers[currentQuestion] === option ? "selected" : ""
+            }">
+                <input
+                    type="radio"
+                    name="quizAnswer"
+                    value="${option}"
+                    ${answers[currentQuestion] === option ? "checked" : ""}
+                >
+                <span>
+                    <strong>${option}.</strong>
+                    ${safeText(question.options?.[option])}
+                </span>
+            </label>
+        `).join("");
 
-        optionsContainer.innerHTML =
-            ["A", "B", "C", "D"].map(option => {
-
-                const selected =
-                    answers[currentQuestion] === option;
-
-                return `
-
-                    <label class="answer-option ${selected ? "selected" : ""}">
-
-                        <input
-                            type="radio"
-                            name="quizAnswer"
-                            value="${option}"
-                            ${selected ? "checked" : ""}
-                        >
-
-                        <span>
-                            <strong>${option}.</strong>
-                            ${safeText(question.options[option])}
-                        </span>
-
-                    </label>
-
-                `;
-
-            }).join("");
-
-
-        // SAVE SELECTED ANSWER
-
-        optionsContainer.querySelectorAll(
-            'input[name="quizAnswer"]'
-        ).forEach(input => {
-
-            input.addEventListener("change", () => {
-
-                answers[currentQuestion] = input.value;
-
-                renderQuestion();
-
+        optionsContainer
+            .querySelectorAll('input[name="quizAnswer"]')
+            .forEach(input => {
+                input.addEventListener("change", () => {
+                    answers[currentQuestion] = input.value;
+                    renderQuestion();
+                });
             });
 
-        });
-
-
-        // PREVIOUS / NEXT BUTTONS
-
-        const previousButton =
+        const previous =
             document.getElementById("previousQuestion");
 
-        const nextButton =
+        const next =
             document.getElementById("nextQuestion");
 
+        previous.disabled = currentQuestion === 0;
 
-        previousButton.disabled = currentQuestion === 0;
+        next.disabled =
+            currentQuestion === questions.length - 1;
 
-        previousButton.style.opacity =
-            currentQuestion === 0 ? "0.5" : "1";
-
-
-        nextButton.textContent =
+        next.textContent =
             currentQuestion === questions.length - 1
                 ? "Last Question"
                 : "Next →";
 
-
-        nextButton.disabled =
-            currentQuestion === questions.length - 1;
-
-        nextButton.style.opacity =
-            currentQuestion === questions.length - 1 ? "0.5" : "1";
-
-
-        // QUESTION NAVIGATION
-
-        renderQuestionNavigation();
-
-
-        // ANSWER SUMMARY
-
         document.getElementById("answeredSummary").textContent =
-            "Answered: " + answeredCount +
-            " / " + questions.length;
+            `Answered: ${answered} / ${questions.length}`;
 
+        renderNavigation();
     }
 
-
-    // QUESTION NUMBER NAVIGATION
-
-    function renderQuestionNavigation() {
-
+    function renderNavigation() {
         const grid =
             document.getElementById("questionNumberGrid");
 
-
         grid.innerHTML = questions.map((question, index) => {
-
             let classes = "question-number-button";
 
             if (index === currentQuestion) {
@@ -479,404 +347,216 @@ function initializeQuizAttempt() {
             }
 
             return `
-
                 <button
                     type="button"
                     class="${classes}"
                     data-index="${index}"
-                    aria-label="Go to question ${index + 1}"
                 >
                     ${index + 1}
                 </button>
-
             `;
-
         }).join("");
 
-
         grid.querySelectorAll("button").forEach(button => {
-
             button.addEventListener("click", () => {
-
                 currentQuestion = Number(button.dataset.index);
-
                 renderQuestion();
-
             });
-
         });
-
     }
-
-
-    // PREVIOUS QUESTION
 
     document.getElementById("previousQuestion")
         .addEventListener("click", () => {
-
             if (currentQuestion > 0) {
-
                 currentQuestion--;
-
                 renderQuestion();
-
             }
-
         });
-
-
-    // NEXT QUESTION
 
     document.getElementById("nextQuestion")
         .addEventListener("click", () => {
-
             if (currentQuestion < questions.length - 1) {
-
                 currentQuestion++;
-
                 renderQuestion();
-
             }
-
         });
 
-
-    // SUBMIT QUIZ
-
     document.getElementById("submitQuiz")
-        .addEventListener("click", () => {
-
+        .addEventListener("click", async event => {
             if (submitted) return;
 
+            const unanswered = answers.filter(
+                value => value === null
+            ).length;
 
-            const unanswered =
-                answers.filter(answer => answer === null).length;
-
-
-            const confirmation = unanswered > 0
-
-                ? "You have " + unanswered +
-                  " unanswered question(s). Submit anyway?"
-
+            const confirmation = unanswered
+                ? `You have ${unanswered} unanswered question(s). Submit anyway?`
                 : "Are you sure you want to submit your quiz?";
-
 
             if (!confirm(confirmation)) return;
 
-
             submitted = true;
 
+            const button = event.currentTarget;
 
-            let score = 0;
+            button.disabled = true;
+            button.textContent = "Submitting...";
 
-            let correct = 0;
+            try {
+                const formattedAnswers = questions.map(
+                    (question, index) => ({
+                        questionId: question.id,
+                        selectedAnswer: answers[index]
+                    })
+                ).filter(answer =>
+                    answer.selectedAnswer !== null
+                );
 
-            let incorrect = 0;
+                const response = await workerRequest("/submit", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        quizId,
+                        answers: formattedAnswers
+                    })
+                });
 
+                sessionStorage.setItem(
+                    "quizcraft_latest_result",
+                    JSON.stringify(response)
+                );
 
-            const totalMarks =
-                calculateTotalMarks(questions);
+                location.href =
+                    "results.html?attempt=" +
+                    encodeURIComponent(response.attemptId);
 
+            } catch (error) {
+                console.error(error);
 
-            const review = questions.map((question, index) => {
+                submitted = false;
+                button.disabled = false;
+                button.textContent = "Submit Quiz";
 
-                const selectedAnswer = answers[index];
-
-                const isCorrect =
-                    selectedAnswer === question.correctAnswer;
-
-                if (selectedAnswer === null) {
-
-                    // Unanswered questions receive zero marks.
-
-                } else if (isCorrect) {
-
-                    correct++;
-
-                    score += Number(question.marks);
-
-                } else {
-
-                    incorrect++;
-
-                }
-
-
-                return {
-
-                    question: question.text,
-
-                    options: question.options,
-
-                    selectedAnswer: selectedAnswer,
-
-                    correctAnswer: question.correctAnswer,
-
-                    marks: Number(question.marks),
-
-                    earnedMarks: isCorrect
-                        ? Number(question.marks)
-                        : 0
-
-                };
-
-            });
-
-
-            const percentage = totalMarks > 0
-
-                ? Math.round((score / totalMarks) * 10000) / 100
-
-                : 0;
-
-
-            // GET CURRENT PARTICIPANT SESSION
-
-            const currentSession = JSON.parse(
-                localStorage.getItem("quizcraft_session") || "null"
-            );
-
-
-            // GENERATE UNIQUE ATTEMPT ID
-
-            const attemptId =
-                window.crypto && typeof window.crypto.randomUUID === "function"
-                    ? window.crypto.randomUUID()
-                    : Date.now().toString() +
-                      Math.random().toString(16).slice(2);
-
-
-            // CREATE ATTEMPT
-
-            const attempt = {
-                id: attemptId,
-                quizId: quiz.id,
-                quizTitle: quiz.title,
-                userId: currentSession ? currentSession.userId : null,
-                score,
-                totalMarks,
-                percentage,
-                correct,
-                incorrect,
-                unanswered,
-                review,
-                submittedAt: new Date().toISOString()
-            };
-
-
-            // SAVE ATTEMPT
-
-            const attempts = readAttempts();
-
-            attempts.push(attempt);
-
-            saveAttempts(attempts);
-
-
-            // OPEN RESULTS PAGE
-
-            window.location.href =
-                "results.html?attempt=" +
-                encodeURIComponent(attempt.id);
-
+                alert(
+                    "Unable to submit your quiz: " + error.message
+                );
+            }
         });
-
 }
 
-
-// =========================================
-// PAGE 3: RESULTS AND EVALUATION
-// =========================================
+// =====================================
+// RESULTS
+// =====================================
 
 function initializeResults() {
-
     const reviewContainer =
         document.getElementById("answerReview");
 
     if (!reviewContainer) return;
 
-
     const attemptId = getParameter("attempt");
 
-    const attempt = readAttempts().find(
-        item => item.id === attemptId
-    );
+    let attempt;
 
-
-    if (!attempt) {
-
-        document.getElementById("resultsContainer").innerHTML = `
-
-            <div class="content-card empty-state">
-
-                <div class="empty-icon">⚠️</div>
-
-                <h3>Results not found</h3>
-
-                <p>
-                    This result is unavailable on this browser.
-                </p>
-
-                <a href="available-quizzes.html"
-                   class="btn-primary">
-                    Explore Quizzes
-                </a>
-
-            </div>
-
-        `;
-
-        return;
-
+    try {
+        attempt = JSON.parse(
+            sessionStorage.getItem("quizcraft_latest_result") || "null"
+        );
+    } catch {
+        attempt = null;
     }
 
+    if (!attempt || attempt.attemptId !== attemptId) {
+        document.getElementById("resultsContainer").innerHTML = `
+            <div class="content-card empty-state">
+                <h3>Result not available</h3>
+                <p>Please submit a quiz to view its result.</p>
+                <a href="available-quizzes.html" class="btn-primary">
+                    Explore Quizzes
+                </a>
+            </div>`;
 
-    // RESULT SUMMARY
+        return;
+    }
 
     document.getElementById("resultQuizTitle").textContent =
         attempt.quizTitle;
 
-
     document.getElementById("resultScore").textContent =
-        attempt.score + " / " + attempt.totalMarks;
-
+        `${attempt.score} / ${attempt.totalMarks}`;
 
     document.getElementById("resultPercentage").textContent =
-        attempt.percentage + "%";
-
+        `${attempt.percentage}%`;
 
     document.getElementById("correctCount").textContent =
         attempt.correct;
 
-
     document.getElementById("incorrectCount").textContent =
         attempt.incorrect;
-
 
     document.getElementById("unansweredCount").textContent =
         attempt.unanswered;
 
-
-    // RESULT FEEDBACK
-
-    let feedback = "";
+    let feedback =
+        "Don't give up! Learn from your mistakes and try again.";
 
     if (attempt.percentage >= 80) {
-
         feedback = "Excellent performance! Keep it up! 🎉";
-
     } else if (attempt.percentage >= 60) {
-
         feedback = "Good work! You are making progress.";
-
     } else if (attempt.percentage >= 40) {
-
         feedback = "Nice attempt! Keep practising to improve.";
-
-    } else {
-
-        feedback = "Don't give up! Learn from your mistakes and try again.";
-
     }
-
 
     document.getElementById("resultFeedback").textContent =
         feedback;
 
+    reviewContainer.innerHTML =
+        (attempt.review || []).map((item, index) => {
+            const correct = item.isCorrect;
+            const unanswered = !item.selectedAnswer;
 
-    // ANSWER REVIEW
+            const status = correct
+                ? "✓ Correct Answer"
+                : unanswered
+                    ? "○ Not Answered"
+                    : "✗ Incorrect Answer";
 
-    reviewContainer.innerHTML = attempt.review.map(
-        (item, index) => {
-
-            const isCorrect =
-                item.selectedAnswer === item.correctAnswer;
-
-            const isUnanswered =
-                item.selectedAnswer === null;
-
-
-            const reviewClass =
-                isCorrect
-                    ? "review-correct"
-                    : "review-incorrect";
-
-
-            const statusText =
-                isCorrect
-                    ? "✓ Correct Answer"
-                    : isUnanswered
-                        ? "○ Not Answered"
-                        : "✗ Incorrect Answer";
-
-
-            const selectedText =
-                isUnanswered
-                    ? "Not answered"
-                    : item.selectedAnswer + ". " +
-                      (item.options[item.selectedAnswer] || "");
-
+            const selectedText = unanswered
+                ? "Not answered"
+                : `${item.selectedAnswer}. ${
+                    item.options?.[item.selectedAnswer] || ""
+                }`;
 
             const correctText =
-                item.correctAnswer + ". " +
-                (item.options[item.correctAnswer] || "");
-
+                `${item.correctAnswer}. ${
+                    item.options?.[item.correctAnswer] || ""
+                }`;
 
             return `
-
-                <article class="review-item ${reviewClass}">
-
-                    <div class="review-status">
-
-                        ${statusText}
-
-                    </div>
-
+                <article class="review-item ${
+                    correct ? "review-correct" : "review-incorrect"
+                }">
+                    <div class="review-status">${status}</div>
 
                     <h3>
                         ${index + 1}. ${safeText(item.question)}
                     </h3>
-
 
                     <p>
                         <strong>Your Answer:</strong>
                         ${safeText(selectedText)}
                     </p>
 
-
                     <p style="color:#15803d">
-
                         <strong>Correct Answer:</strong>
                         ${safeText(correctText)}
-
                     </p>
-
 
                     <p>
-                        <strong>Marks Obtained:</strong>
-                        ${item.earnedMarks} / ${item.marks}
+                        <strong>Marks:</strong>
+                        ${correct ? item.marks : 0} / ${item.marks}
                     </p>
-
                 </article>
-
             `;
-
-        }
-
-    ).join("");
-
+        }).join("");
 }
-
-
-// =========================================
-// INITIALIZE CURRENT PAGE
-// =========================================
-
-initializeAvailableQuizzes();
-
-initializeQuizAttempt();
-
-initializeResults();
-
-
-console.log("QuizCraft Participant Module Loaded!");
